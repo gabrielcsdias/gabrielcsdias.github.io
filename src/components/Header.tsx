@@ -1,85 +1,175 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
-const navItems = [
-  { href: "#sobre", label: "Sobre" },
-  { href: "#projetos", label: "Projetos" },
-  { href: "#contribuicoes", label: "Contribuições" },
-  { href: "#skills", label: "Skills" },
-  { href: "#contato", label: "Contato" },
-];
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { Button, buttonVariants } from "@/components/ui/button";
+import type { Dictionary } from "@/i18n";
+import type { Locale } from "@/i18n";
+import { cn } from "@/lib/utils";
 
-export default function Header() {
+type HeaderProps = {
+  dict: Dictionary;
+  locale: Locale;
+};
+
+export default function Header({ dict, locale }: HeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
+
+  const navItems = [
+    { href: "#home", label: dict.nav.home },
+    { href: "#sobre", label: dict.nav.about },
+    { href: "#experiencia", label: dict.nav.experience },
+    { href: "#projetos", label: dict.nav.projects },
+    { href: "#contato", label: dict.nav.contact },
+  ];
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-      if (isOpen) setIsOpen(false);
-    };
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 24);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const sections = navItems.map((item) => item.href.slice(1));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-20% 0px -70% 0px" },
+    );
+
+    sections.forEach((id) => {
+      const element = document.getElementById(id);
+      if (element) {
+        observer.observe(element);
+      }
+    });
+
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 768 && isOpen) {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, [isOpen]);
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-[#0a0a0a]/90 backdrop-blur-sm py-4" : "bg-transparent py-6"
-      }`}
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
+        scrolled || isOpen ? "glass-strong" : "bg-transparent",
+      )}
     >
-      <nav className="max-w-5xl mx-auto px-6 flex justify-between items-center">
-        <a href="#" className="text-xl font-bold text-gradient">
-          G
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 md:h-20">
+        <a
+          href="#home"
+          className="font-mono text-sm font-medium tracking-tight text-on-surface transition-colors hover:text-primary-soft"
+        >
+          <span className="text-secondary-soft">&lt;</span>
+          gabriel<span className="text-primary">.</span>costa
+          <span className="text-secondary-soft"> /&gt;</span>
         </a>
 
-        {/* Desktop Nav */}
-        <ul className="hidden md:flex gap-8">
-          {navItems.map((item) => (
-            <li key={item.href}>
-              <a
-                href={item.href}
-                className="text-[#a1a1aa] hover:text-white transition-colors"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
+        <ul className="hidden items-center gap-8 md:flex">
+          {navItems.map((item) => {
+            const isActive = activeSection === item.href.slice(1);
+            return (
+              <li key={item.href} className="relative">
+                <a
+                  href={item.href}
+                  className={cn(
+                    "text-sm transition-colors",
+                    isActive
+                      ? "text-primary-soft"
+                      : "text-on-surface-variant hover:text-primary-soft",
+                  )}
+                >
+                  {item.label}
+                </a>
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-indicator"
+                    className="absolute -bottom-2 left-0 right-0 h-0.5 rounded-full bg-primary"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </li>
+            );
+          })}
         </ul>
 
-        {/* Mobile Menu Button */}
-        <button
-          className="md:hidden text-white"
-          onClick={() => setIsOpen(!isOpen)}
-        >
-          {isOpen ? <X /> : <Menu />}
-        </button>
+        <div className="hidden items-center gap-4 md:flex">
+          <LanguageToggle locale={locale} />
+          <Button href="#contato" variant="cta" size="sm">
+            {dict.nav.cta}
+          </Button>
+        </div>
+
+        <div className="flex items-center gap-3 md:hidden">
+          <LanguageToggle locale={locale} />
+          <button
+            type="button"
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+            onClick={() => setIsOpen((open) => !open)}
+            className="text-on-surface"
+          >
+            {isOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </nav>
 
-      {/* Mobile Nav */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="md:hidden absolute top-full left-0 right-0 bg-[#0a0a0a] border-b border-[#171717]"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25 }}
+            className="overflow-hidden border-t border-white/5 md:hidden"
           >
-            <ul className="py-4">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    className="block py-3 px-6 text-[#a1a1aa] hover:text-white hover:bg-[#171717]"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
+            <ul className="space-y-1 px-6 py-4">
+              {navItems.map((item) => {
+                const isActive = activeSection === item.href.slice(1);
+                return (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      onClick={() => setIsOpen(false)}
+                      className={cn(
+                        "block rounded-md px-3 py-2.5 text-sm transition-colors",
+                        isActive
+                          ? "bg-primary/10 text-primary-soft"
+                          : "text-on-surface-variant hover:bg-white/5 hover:text-primary-soft",
+                      )}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })}
+              <li className="pt-2">
+                <a href="#contato" className={buttonVariants({ variant: "cta", size: "sm", className: "w-full" })}>
+                  {dict.nav.cta}
+                </a>
+              </li>
             </ul>
           </motion.div>
         )}
