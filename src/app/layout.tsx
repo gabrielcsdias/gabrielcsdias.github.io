@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, JetBrains_Mono } from "next/font/google";
-import { cookies } from "next/headers";
 
-import { getDictionary, getLocale } from "@/i18n";
+import { defaultLocale, getDictionary } from "@/i18n";
 
 import "./globals.css";
 
@@ -21,9 +20,8 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = getLocale((await cookies()).get("locale")?.value);
-  const dict = getDictionary(locale);
+export function generateMetadata(): Metadata {
+  const dict = getDictionary(defaultLocale);
 
   return {
     title: dict.meta.title,
@@ -40,13 +38,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = getLocale((await cookies()).get("locale")?.value);
-  const lang = locale === "pt" ? "pt-BR" : "en";
+  const lang = defaultLocale === "pt" ? "pt-BR" : "en";
 
   return (
     <html lang={lang}>

@@ -6,16 +6,11 @@ import { Menu, X } from "lucide-react";
 
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Button, buttonVariants } from "@/components/ui/button";
-import type { Dictionary } from "@/i18n";
-import type { Locale } from "@/i18n";
+import { useLocale } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
-type HeaderProps = {
-  dict: Dictionary;
-  locale: Locale;
-};
-
-export default function Header({ dict, locale }: HeaderProps) {
+export default function Header() {
+  const { dict, locale } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("home");

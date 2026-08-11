@@ -13,7 +13,7 @@ Meu portfólio pessoal como desenvolvedor Full Stack.
 
 ## 🌐 i18n
 
-Suporte a **PT-BR** e **EN**, alternados por um toggle no header (idioma salvo em cookie).
+Suporte a **PT-BR** e **EN**, alternados por um toggle no header. O idioma é salvo em cookie e lido no navegador pelo `LocaleProvider` (`src/i18n/provider.tsx`) — sem dependência de servidor, compatível com o export estático.
 
 ## 🚀 Como rodar
 
@@ -33,14 +33,15 @@ npm start
 
 ## 🌍 Deploy
 
-Deploy automático na Vercel: **[gabrielcosta.dev](https://gabrielcosta.dev)**
+Export estático (Next.js `output: "export"`) publicado no **GitHub Pages** via GitHub Actions (`.github/workflows/nextjs.yml`) no push para `main`.
+
+Requisito: o repositório precisa estar público e **Settings → Pages → Source** configurado para "GitHub Actions".
 
 ## 📁 Estrutura
 
 ```
 src/
 ├── app/
-│   ├── actions.ts        # server actions (idioma)
 │   ├── globals.css       # design tokens e utilitários
 │   ├── layout.tsx
 │   ├── page.tsx
@@ -67,7 +68,8 @@ src/
 │   ├── dictionaries/     # textos PT e EN
 │   │   ├── en.ts
 │   │   └── pt.ts
-│   └── index.ts
+│   ├── index.ts
+│   └── provider.tsx      # contexto de idioma (client-side)
 └── lib/
     ├── data.ts           # skills, socials, imagens de projetos
     ├── motion.ts         # presets de animação

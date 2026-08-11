@@ -5,9 +5,10 @@ import { Briefcase } from "lucide-react";
 
 import { SectionHeading } from "@/components/SectionHeading";
 import { fadeUp } from "@/lib/motion";
-import type { Dictionary } from "@/i18n";
+import { useLocale } from "@/i18n/provider";
 
-export default function Experience({ dict }: { dict: Dictionary }) {
+export default function Experience() {
+  const { dict } = useLocale();
   const { experience } = dict;
 
   return (

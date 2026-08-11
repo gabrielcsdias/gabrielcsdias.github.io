@@ -1,24 +1,17 @@
 "use client";
 
-import { useTransition } from "react";
-import { useRouter } from "next/navigation";
-
-import { setLocale } from "@/app/actions";
 import { locales, type Locale } from "@/i18n";
+import { useLocale } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
 export function LanguageToggle({ locale }: { locale: Locale }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const { setLocale } = useLocale();
 
   function handleSelect(next: Locale) {
     if (next === locale) {
       return;
     }
-    startTransition(async () => {
-      await setLocale(next);
-      router.refresh();
-    });
+    setLocale(next);
   }
 
   return (
@@ -31,7 +24,6 @@ export function LanguageToggle({ locale }: { locale: Locale }) {
         <button
           key={lang}
           type="button"
-          disabled={pending}
           onClick={() => handleSelect(lang)}
           aria-pressed={locale === lang}
           className={cn(

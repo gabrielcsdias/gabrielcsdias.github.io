@@ -8,9 +8,10 @@ import { ProjectImage } from "@/components/ProjectImage";
 import { SectionHeading } from "@/components/SectionHeading";
 import { projectImages } from "@/lib/data";
 import { fadeUp } from "@/lib/motion";
-import type { Dictionary } from "@/i18n";
+import { useLocale } from "@/i18n/provider";
 
-export default function Projects({ dict }: { dict: Dictionary }) {
+export default function Projects() {
+  const { dict } = useLocale();
   const { projects } = dict;
 
   return (

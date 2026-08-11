@@ -7,9 +7,10 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { Button } from "@/components/ui/button";
 import { socials } from "@/lib/data";
 import { fadeUp } from "@/lib/motion";
-import type { Dictionary } from "@/i18n";
+import { useLocale } from "@/i18n/provider";
 
-export default function Contact({ dict }: { dict: Dictionary }) {
+export default function Contact() {
+  const { dict } = useLocale();
   const { contact } = dict;
 
   const channels = [

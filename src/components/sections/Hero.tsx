@@ -4,9 +4,10 @@ import { motion } from "framer-motion";
 
 import { Terminal } from "@/components/Terminal";
 import { Button } from "@/components/ui/button";
-import type { Dictionary } from "@/i18n";
+import { useLocale } from "@/i18n/provider";
 
-export default function Hero({ dict, locale }: { dict: Dictionary; locale: string }) {
+export default function Hero() {
+  const { dict, locale } = useLocale();
   const { hero } = dict;
 
   return (

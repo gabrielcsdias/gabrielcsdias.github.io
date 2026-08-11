@@ -7,9 +7,10 @@ import { BrandIcon } from "@/components/BrandIcon";
 import { SectionHeading } from "@/components/SectionHeading";
 import { skills } from "@/lib/data";
 import { fadeUp } from "@/lib/motion";
-import type { Dictionary } from "@/i18n";
+import { useLocale } from "@/i18n/provider";
 
-export default function About({ dict }: { dict: Dictionary }) {
+export default function About() {
+  const { dict } = useLocale();
   const { about } = dict;
 
   return (

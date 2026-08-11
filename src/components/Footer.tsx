@@ -1,7 +1,10 @@
-import { socials } from "@/lib/data";
-import type { Dictionary } from "@/i18n";
+"use client";
 
-export default function Footer({ dict }: { dict: Dictionary }) {
+import { socials } from "@/lib/data";
+import { useLocale } from "@/i18n/provider";
+
+export default function Footer() {
+  const { dict } = useLocale();
   const year = new Date().getFullYear();
 
   return (
