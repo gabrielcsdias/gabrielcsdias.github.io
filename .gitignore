@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local assistant config and QA screenshots
+/opencode.json
+/reports/personas/shots/
+/reports/personas/after*/
+/reports/personas/verify*/
+/reports/personas/final*/

@@ -1,15 +1,15 @@
 # Gabriel | Portfólio
 
-Meu portfólio pessoal como desenvolvedor Full Stack.
+Portfólio de Gabriel Costa: sites e sistemas para pequenos negócios.
 
 ## 🛠 Tech Stack
 
 - **Framework**: Next.js 16 (App Router)
 - **React**: 19
-- **Styling**: Tailwind CSS v4
-- **Animations**: Framer Motion
-- **Icons**: Lucide React + @icons-pack/react-simple-icons
-- **Fontes**: Geist + JetBrains Mono
+- **Styling**: Tailwind CSS v4 (portfólio pôster: fundo `#080808`, painel `#111`, texto `#F4F1E8`, vermelho `#E11D2E`/`#8E0F1B`, roxo `#7C3AED` só em badge, fios `#2A2A2A`)
+- **Animações**: GSAP + ScrollTrigger (entrada do hero, wipe dos títulos, stagger de cards, linha do processo) e Framer Motion (menu, cabeçalho, barra de progresso)
+- **Ícones**: Lucide React
+- **Fontes**: Anton (display), Instrument Sans (texto) e Caveat (script)
 
 ## 🌐 i18n
 
@@ -24,11 +24,11 @@ npm install
 # Rodar em desenvolvimento
 npm run dev
 
-# Build para produção
+# Build para produção (export estático em out/)
 npm run build
 
-# Rodar em produção
-npm start
+# Servir o build localmente
+npx serve out
 ```
 
 ## 🌍 Deploy
@@ -42,45 +42,47 @@ Requisito: o repositório precisa estar público e **Settings → Pages → Sour
 ```
 src/
 ├── app/
-│   ├── globals.css       # design tokens e utilitários
-│   ├── layout.tsx
-│   ├── page.tsx
+│   ├── globals.css       # tokens do pôster, tipografia, cards, fios
+│   ├── layout.tsx        # fontes, metadata, OG image e JSON-LD
+│   ├── page.tsx          # ordem das seções + barra de progresso + revelações
+│   ├── privacidade/      # política de privacidade (PT/EN)
 │   ├── robots.ts
 │   └── sitemap.ts
 ├── components/
-│   ├── Background.tsx
-│   ├── BrandIcon.tsx
-│   ├── Footer.tsx
-│   ├── Header.tsx
+│   ├── Footer.tsx        # colofão
+│   ├── Header.tsx        # cabeçalho pôster + CTA de WhatsApp + menu em tela cheia
 │   ├── LanguageToggle.tsx
-│   ├── ProjectImage.tsx
-│   ├── SectionHeading.tsx
-│   ├── Terminal.tsx
-│   ├── sections/         # seções da página
-│   │   ├── About.tsx
-│   │   ├── Contact.tsx
-│   │   ├── Experience.tsx
-│   │   ├── Hero.tsx
-│   │   └── Projects.tsx
-│   └── ui/
-│       └── button.tsx
+│   ├── ProgressBar.tsx   # barra de progresso de 2px no topo
+│   ├── ScrollReveal.tsx  # wipe dos títulos e stagger de listas
+│   ├── sections/
+│   │   ├── About.tsx     # 3 colunas: perfil, experiência/formação, tecnologias
+│   │   ├── Companies.tsx # faixa de logos brancos no preto (via D9 Future)
+│   │   ├── Contact.tsx   # título gigante + bloco vermelho com CTA
+│   │   ├── Faq.tsx
+│   │   ├── Hero.tsx      # palavra gigante, retrato e stats (GSAP)
+│   │   ├── Privacy.tsx
+│   │   ├── Work.tsx      # serviços + processo (GSAP) + painel vermelho
+│   │   └── Projects.tsx  # grid 3×2 de cards com "Ver estudo"
 ├── i18n/
-│   ├── dictionaries/     # textos PT e EN
+│   ├── dictionaries/     # textos PT e EN (paridade total)
 │   │   ├── en.ts
 │   │   └── pt.ts
 │   ├── index.ts
 │   └── provider.tsx      # contexto de idioma (client-side)
 └── lib/
-    ├── data.ts           # skills, socials, imagens de projetos
-    ├── motion.ts         # presets de animação
+    ├── data.ts           # siteUrl, socials, WhatsApp e imagens de projetos
+    ├── gsap.ts           # gsap + ScrollTrigger registrados
+    ├── scroll.ts         # rolagem para âncoras com scroll-margin
     └── utils.ts
 ```
 
 ## 📝 Dados
 
-- Textos (hero, seções, projetos, experiência): `src/i18n/dictionaries/`
-- Skills, redes sociais e imagens de projetos: `src/lib/data.ts`
+- Textos (hero, serviços, projetos, processo, FAQ, contato, privacidade): `src/i18n/dictionaries/`
+- Skills de web e de IA, redes sociais, link do WhatsApp e imagens de projetos: `src/lib/data.ts`
 - Logos e screenshots: `public/images/`
+- Imagem de compartilhamento (Open Graph): `public/og.png` (1200×630)
+- Prints de conferência: `reports/personas/after4/`
 
 ---
 

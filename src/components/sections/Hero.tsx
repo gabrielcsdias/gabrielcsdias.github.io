@@ -1,68 +1,153 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
+import { useGSAP } from "@gsap/react";
 
-import { Terminal } from "@/components/Terminal";
-import { Button } from "@/components/ui/button";
+import { gsap } from "@/lib/gsap";
+import { scrollToId } from "@/lib/scroll";
+import { whatsappUrl } from "@/lib/data";
 import { useLocale } from "@/i18n/provider";
 
 export default function Hero() {
-  const { dict, locale } = useLocale();
+  const { dict } = useLocale();
   const { hero } = dict;
+  const rootRef = useRef<HTMLElement>(null);
+
+  const whatsappHref = whatsappUrl(dict.contact.whatsappMessage);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        /* o GSAP assume a entrada antes da primeira pintura */
+        document.documentElement.classList.remove("m-enter");
+
+        const timeline = gsap.timeline({
+          defaults: { ease: "power3.out" },
+          onComplete: () =>
+            document.documentElement.classList.add("m-enter-done"),
+        });
+
+        timeline
+          .from(".hero__wordmark", {
+            clipPath: "inset(0 100% 0 0)",
+            duration: 0.9,
+          })
+          .from(
+            ".hero__portrait",
+            { scale: 1.06, opacity: 0, duration: 1 },
+            0.1,
+          )
+          .from(
+            ".hero__word",
+            { yPercent: 110, duration: 0.7, stagger: 0.09 },
+            0.15,
+          )
+          .from(
+            [".hero__greet", ".hero__role"],
+            { y: 16, opacity: 0, duration: 0.5, stagger: 0.06 },
+            "-=0.45",
+          )
+          .from(
+            [".hero__intro", ".hero__actions", ".hero__avail"],
+            { y: 12, opacity: 0, duration: 0.5, stagger: 0.06 },
+            "-=0.3",
+          );
+      });
+    },
+    { scope: rootRef },
+  );
 
   return (
     <section
       id="home"
-      className="flex min-h-screen flex-col items-center justify-center px-6 pb-24 pt-32"
+      ref={rootRef}
+      className="relative flex min-h-[calc(100svh-var(--nav))] flex-col justify-end overflow-hidden"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
-        className="flex w-full max-w-4xl flex-col items-center text-center"
-      >
-        <p className="mb-5 font-mono text-sm text-primary-soft">
-          <span className="text-secondary-soft">{"// "}</span>
-          {hero.eyebrow}
-        </p>
+      {/* Palavra gigante atrás de tudo */}
+      <span
+        aria-hidden
+        style={{ "--wm": `"${hero.wordmark}"` } as React.CSSProperties}
+        className="hero__wordmark display pointer-events-none absolute left-1/2 top-[14%] -translate-x-1/2 select-none whitespace-nowrap text-[22vw] leading-none text-[#4a0a10]"
+      />
 
-        <h1 className="text-4xl font-bold tracking-tight sm:text-6xl md:text-7xl">
-          <span className="text-gradient">{hero.title}</span>
-        </h1>
-
-        <p className="mt-4 text-2xl font-medium text-on-surface md:text-3xl">
-          {hero.role}
-        </p>
-
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-on-surface-variant">
-          {hero.intro}
-        </p>
-
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <Button href="#projetos" variant="primary" size="lg">
-            {hero.viewProjects}
-          </Button>
-          <Button href="#contato" variant="cta" size="lg">
-            {hero.getInTouch}
-          </Button>
+      {/* Retrato recortado: sem fundo, sobre a palavra e o preto */}
+      <div className="hero__portrait pointer-events-none absolute right-0 top-0 w-[160px] max-[359px]:w-[120px] lg:h-full lg:w-[46%]">
+        <span aria-hidden className="hero__portrait-glow" />
+        <div className="hero__portrait-mask relative aspect-[585/803] lg:aspect-auto lg:h-full">
+          <Image
+            src="/images/gabriel-cutout.webp"
+            alt="Gabriel Costa"
+            fill
+            priority
+            sizes="(min-width: 1024px) 46vw, 160px"
+            className="object-contain object-bottom"
+          />
         </div>
-      </motion.div>
+      </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 32 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.25, ease: "easeOut" }}
-        className="mt-16 flex w-full justify-center"
-      >
-        <Terminal
-          key={locale}
-          title={hero.terminal.title}
-          command={hero.terminal.command}
-          lines={hero.terminal.lines}
-          command2={hero.terminal.command2}
-          output2={hero.terminal.output2}
-        />
-      </motion.div>
+      <div className="wrap relative pb-10 pt-10 md:pt-20 md:pb-14">
+        <div className="max-w-[640px]">
+          <p className="hero__greet script text-[clamp(1.75rem,3vw,2.5rem)] leading-none text-red">
+            {hero.greet}
+          </p>
+
+          <h1
+            className="mt-3"
+            aria-label={`${hero.firstName} ${hero.lastName}`}
+          >
+            <span className="word-mask">
+              <span className="hero__word display block text-[clamp(3.4rem,8vw,7.5rem)] text-fg">
+                {hero.firstName}
+              </span>
+            </span>
+            <span className="word-mask">
+              <span className="hero__word display block text-[clamp(3.4rem,8vw,7.5rem)] text-fg">
+                {hero.lastName}
+              </span>
+            </span>
+          </h1>
+
+          <p className="hero__role mt-4 text-[13px] font-semibold uppercase tracking-[0.22em] text-red-text">
+            {hero.role}
+          </p>
+
+          <p className="hero__intro lead mt-5">{hero.intro}</p>
+
+          <div className="hero__actions mt-8 flex flex-col gap-3 sm:flex-row">
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn--red"
+            >
+              {hero.cta}
+              <ArrowUpRight size={18} aria-hidden />
+            </a>
+            <a
+              href="#projetos"
+              onClick={(event) => {
+                event.preventDefault();
+                scrollToId("projetos");
+              }}
+              className="btn btn--outline"
+            >
+              {hero.secondary}
+            </a>
+          </div>
+
+          <p className="hero__avail mt-7 flex items-center gap-2.5">
+            <span aria-hidden className="size-2 shrink-0 rounded-full bg-red" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fg">
+              {hero.available}
+            </span>
+          </p>
+        </div>
+      </div>
+
     </section>
   );
 }

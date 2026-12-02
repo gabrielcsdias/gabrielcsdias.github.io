@@ -1,174 +1,280 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+} from "framer-motion";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 
 import { LanguageToggle } from "@/components/LanguageToggle";
-import { Button, buttonVariants } from "@/components/ui/button";
 import { useLocale } from "@/i18n/provider";
+import { whatsappUrl } from "@/lib/data";
+import { scrollToId, scrollToSection } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
+
+const NAV_KEYS = [
+  { key: "projects", hash: "#projetos" },
+  { key: "services", hash: "#servicos" },
+  { key: "process", hash: "#processo" },
+  { key: "about", hash: "#sobre" },
+  { key: "contact", hash: "#contato" },
+] as const;
 
 export default function Header() {
   const { dict, locale } = useLocale();
-  const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  const { scrollY } = useScroll();
+
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [current, setCurrent] = useState<string | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
-  const navItems = [
-    { href: "#home", label: dict.nav.home },
-    { href: "#sobre", label: dict.nav.about },
-    { href: "#experiencia", label: dict.nav.experience },
-    { href: "#projetos", label: dict.nav.projects },
-    { href: "#contato", label: dict.nav.contact },
-  ];
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 8));
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 24);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const linkFor = (hash: string) => (onHome ? hash : `/${hash}`);
+  const whatsappHref = whatsappUrl(dict.contact.whatsappMessage);
 
   useEffect(() => {
-    const sections = navItems.map((item) => item.href.slice(1));
+    if (!onHome) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
+          if (entry.isIntersecting) setCurrent(entry.target.id);
         }
       },
-      { rootMargin: "-20% 0px -70% 0px" },
+      { rootMargin: "-30% 0px -60% 0px" },
     );
 
-    sections.forEach((id) => {
-      const element = document.getElementById(id);
-      if (element) {
-        observer.observe(element);
-      }
+    NAV_KEYS.forEach(({ hash }) => {
+      const el = document.getElementById(hash.slice(1));
+      if (el) observer.observe(el);
     });
 
     return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [onHome]);
 
   useEffect(() => {
-    const onResize = () => {
-      if (window.innerWidth >= 768 && isOpen) {
-        setIsOpen(false);
-      }
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
     };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [isOpen]);
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
+  const brand = (
+    <>
+      <span className="display text-[17px] leading-none text-fg sm:text-[21px]">
+        Gabriel Costa
+      </span>
+      <span className="mt-1 hidden text-[10px] font-semibold uppercase leading-none tracking-[0.18em] text-red-text xl:block">
+        {dict.hero.role}
+      </span>
+    </>
+  );
 
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
-        scrolled || isOpen ? "glass-strong" : "bg-transparent",
-      )}
-    >
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 md:h-20">
-        <a
-          href="#home"
-          className="font-mono text-sm font-medium tracking-tight text-on-surface transition-colors hover:text-primary-soft"
-        >
-          <span className="text-secondary-soft">&lt;</span>
-          gabriel<span className="text-primary">.</span>costa
-          <span className="text-secondary-soft"> /&gt;</span>
-        </a>
+    <>
+      <a
+        href="#top"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:bg-red-deep focus:px-4 focus:py-3 focus:text-fg"
+      >
+        {dict.nav.skip}
+      </a>
 
-        <ul className="hidden items-center gap-8 md:flex">
-          {navItems.map((item) => {
-            const isActive = activeSection === item.href.slice(1);
-            return (
-              <li key={item.href} className="relative">
-                <a
-                  href={item.href}
-                  className={cn(
-                    "text-sm transition-colors",
-                    isActive
-                      ? "text-primary-soft"
-                      : "text-on-surface-variant hover:text-primary-soft",
-                  )}
-                >
-                  {item.label}
-                </a>
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-indicator"
-                    className="absolute -bottom-2 left-0 right-0 h-0.5 rounded-full bg-primary"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ul>
+      <header
+        className={cn(
+          "sticky top-0 z-50 bg-base transition-colors duration-200",
+          scrolled ? "border-b border-rule" : "border-b border-transparent",
+        )}
+      >
+        <div className="wrap flex h-(--nav) items-center justify-between gap-3">
+          {onHome ? (
+            <a
+              href="#top"
+              onClick={(event) => scrollToSection(event, "top")}
+              className="shrink-0"
+            >
+              {brand}
+            </a>
+          ) : (
+            <Link href="/" className="shrink-0">
+              {brand}
+            </Link>
+          )}
 
-        <div className="hidden items-center gap-4 md:flex">
-          <LanguageToggle locale={locale} />
-          <Button href="#contato" variant="cta" size="sm">
-            {dict.nav.cta}
-          </Button>
+          <nav aria-label="Principal" className="hidden lg:block">
+            <ul className="flex items-center gap-6">
+              {NAV_KEYS.map(({ key, hash }) => (
+                <li key={key}>
+                  <a
+                    href={linkFor(hash)}
+                    onClick={(event) => scrollToSection(event, hash.slice(1))}
+                    aria-current={
+                      onHome && current === hash.slice(1) ? "page" : undefined
+                    }
+                    className={cn(
+                      "nav-link",
+                      onHome && current === hash.slice(1) && "is-current",
+                    )}
+                  >
+                    {dict.nav[key]}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="flex items-center gap-2 md:gap-5">
+            <p className="hidden items-center gap-2 min-[1400px]:flex">
+              <span
+                aria-hidden
+                className="size-2 shrink-0 rounded-full bg-red"
+              />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fg">
+                {dict.nav.available}
+              </span>
+            </p>
+
+            <div className="hidden lg:block">
+              <LanguageToggle locale={locale} />
+            </div>
+
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1.5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.1em] text-red-text transition-colors duration-150 hover:text-fg sm:text-[13px] sm:tracking-[0.14em]"
+            >
+              {dict.nav.cta}
+              <ArrowUpRight size={14} className="hidden sm:block" aria-hidden />
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label={dict.nav.menuOpen}
+              aria-expanded={menuOpen}
+              className="flex size-11 items-center justify-center border border-rule text-fg transition-colors duration-150 hover:border-red hover:text-red-text lg:hidden"
+            >
+              <Menu size={20} aria-hidden />
+            </button>
+          </div>
         </div>
-
-        <div className="flex items-center gap-3 md:hidden">
-          <LanguageToggle locale={locale} />
-          <button
-            type="button"
-            aria-label={isOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isOpen}
-            onClick={() => setIsOpen((open) => !open)}
-            className="text-on-surface"
-          >
-            {isOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
-      </nav>
+      </header>
 
       <AnimatePresence>
-        {isOpen && (
+        {menuOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25 }}
-            className="overflow-hidden border-t border-white/5 md:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label={dict.nav.menuOpen}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-[60] flex flex-col bg-base lg:hidden"
           >
-            <ul className="space-y-1 px-6 py-4">
-              {navItems.map((item) => {
-                const isActive = activeSection === item.href.slice(1);
-                return (
-                  <li key={item.href}>
+            <div className="wrap flex h-(--nav) items-center justify-between">
+              <span className="display text-[19px] text-fg">Gabriel Costa</span>
+              <div className="flex items-center gap-2">
+                <LanguageToggle locale={locale} />
+                <button
+                  ref={closeRef}
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label={dict.nav.menuClose}
+                  className="flex size-11 items-center justify-center border border-rule text-fg transition-colors duration-150 hover:border-red hover:text-red-text"
+                >
+                  <X size={20} aria-hidden />
+                </button>
+              </div>
+            </div>
+
+            <nav
+              aria-label="Menu"
+              className="wrap flex flex-1 flex-col justify-center"
+            >
+              <ul>
+                {NAV_KEYS.map(({ key, hash }, index) => (
+                  <motion.li
+                    key={key}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.3,
+                      delay: 0.04 * index,
+                      ease: [0.2, 0.8, 0.2, 1],
+                    }}
+                    className="border-b border-rule first:border-t first:border-rule"
+                  >
                     <a
-                      href={item.href}
-                      onClick={() => setIsOpen(false)}
-                      className={cn(
-                        "block rounded-md px-3 py-2.5 text-sm transition-colors",
-                        isActive
-                          ? "bg-primary/10 text-primary-soft"
-                          : "text-on-surface-variant hover:bg-white/5 hover:text-primary-soft",
-                      )}
+                      href={linkFor(hash)}
+                      onClick={(event) => {
+                        if (!onHome) return;
+                        // Fecha o overlay e devolve o scroll do body antes de
+                        // rolar; o tween rola no quadro seguinte.
+                        event.preventDefault();
+                        setMenuOpen(false);
+                        document.body.style.overflow = "";
+                        const id = hash.slice(1);
+                        requestAnimationFrame(() => scrollToId(id));
+                      }}
+                      className="display flex min-h-16 items-center justify-between gap-4 text-[1.75rem] text-fg"
                     >
-                      {item.label}
+                      {dict.nav[key]}
+                      <span className="text-[11px] font-semibold tracking-[0.16em] text-red-text">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
                     </a>
-                  </li>
-                );
-              })}
-              <li className="pt-2">
-                <a href="#contato" className={buttonVariants({ variant: "cta", size: "sm", className: "w-full" })}>
-                  {dict.nav.cta}
-                </a>
-              </li>
-            </ul>
+                  </motion.li>
+                ))}
+              </ul>
+
+              <motion.a
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.3,
+                  delay: 0.04 * NAV_KEYS.length,
+                  ease: [0.2, 0.8, 0.2, 1],
+                }}
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+                className="btn btn--red mt-8 w-full"
+              >
+                {dict.nav.cta}
+                <ArrowUpRight size={18} aria-hidden />
+              </motion.a>
+
+              <p className="mt-6 flex items-center gap-2">
+                <span aria-hidden className="size-2 rounded-full bg-red" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fg">
+                  {dict.nav.available}
+                </span>
+              </p>
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

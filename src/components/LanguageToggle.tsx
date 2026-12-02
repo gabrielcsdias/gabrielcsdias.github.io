@@ -1,40 +1,36 @@
-"use client";
+import { Fragment } from "react";
 
-import { locales, type Locale } from "@/i18n";
 import { useLocale } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
-export function LanguageToggle({ locale }: { locale: Locale }) {
-  const { setLocale } = useLocale();
-
-  function handleSelect(next: Locale) {
-    if (next === locale) {
-      return;
-    }
-    setLocale(next);
-  }
+export function LanguageToggle({ locale }: { locale: "pt" | "en" }) {
+  const { dict, setLocale } = useLocale();
 
   return (
     <div
-      className="flex items-center rounded-full border border-outline-variant/60 p-0.5 font-mono text-xs"
       role="group"
-      aria-label="Idioma / Language"
+      aria-label={dict.nav.language}
+      className="flex items-center gap-2.5"
     >
-      {locales.map((lang) => (
-        <button
-          key={lang}
-          type="button"
-          onClick={() => handleSelect(lang)}
-          aria-pressed={locale === lang}
-          className={cn(
-            "rounded-full px-2.5 py-1 uppercase transition-colors",
-            locale === lang
-              ? "bg-primary/20 text-primary-soft"
-              : "text-on-surface-variant hover:text-on-surface",
+      {(["pt", "en"] as const).map((lang, index) => (
+        <Fragment key={lang}>
+          {index > 0 && (
+            <span aria-hidden className="h-3.5 w-px shrink-0 bg-rule" />
           )}
-        >
-          {lang}
-        </button>
+          <button
+            type="button"
+            onClick={() => setLocale(lang)}
+            aria-pressed={locale === lang}
+            className={cn(
+              "inline-flex min-h-11 min-w-9 items-center justify-center px-1 text-[12px] font-semibold uppercase tracking-[0.12em] transition-colors duration-150",
+              locale === lang
+                ? "text-red-text"
+                : "text-muted hover:text-fg",
+            )}
+          >
+            {lang}
+          </button>
+        </Fragment>
       ))}
     </div>
   );
