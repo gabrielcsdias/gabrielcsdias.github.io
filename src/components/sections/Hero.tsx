@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { useGSAP } from "@gsap/react";
@@ -14,6 +14,8 @@ export default function Hero() {
   const { dict } = useLocale();
   const { hero } = dict;
   const rootRef = useRef<HTMLElement>(null);
+  const [portraitAttempt, setPortraitAttempt] = useState(0);
+  const [portraitFailed, setPortraitFailed] = useState(false);
 
   const whatsappHref = whatsappUrl(dict.contact.whatsappMessage);
 
@@ -78,14 +80,29 @@ export default function Hero() {
       <div className="hero__portrait pointer-events-none absolute right-0 top-0 w-[160px] max-[359px]:w-[120px] lg:h-full lg:w-[46%]">
         <span aria-hidden className="hero__portrait-glow" />
         <div className="hero__portrait-mask relative aspect-[585/803] lg:aspect-auto lg:h-full">
-          <Image
-            src="/images/gabriel-cutout.webp"
-            alt="Gabriel Costa"
-            fill
-            priority
-            sizes="(min-width: 1024px) 46vw, 160px"
-            className="object-contain object-bottom"
-          />
+          {portraitFailed ? (
+            <div className="flex h-full items-end justify-center pb-8">
+              <span className="display text-6xl text-fg/80">GC</span>
+            </div>
+          ) : (
+            <Image
+              key={portraitAttempt}
+              src={
+                portraitAttempt === 0
+                  ? "/images/gabriel-cutout.webp"
+                  : "/images/gabriel-cutout.webp?retry=1"
+              }
+              alt="Gabriel Costa"
+              fill
+              priority
+              sizes="(min-width: 1024px) 46vw, 160px"
+              className="object-contain object-bottom"
+              onError={() => {
+                if (portraitAttempt === 0) setPortraitAttempt(1);
+                else setPortraitFailed(true);
+              }}
+            />
+          )}
         </div>
       </div>
 
